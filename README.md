@@ -22,8 +22,6 @@
 | `vector_sha256` | `5adf6b72d37e081db50efc21228ddde17f566badacddbed162768fa66ee39eac` | SHA-256 DEB-пакета. При смене версии укажите контрольную сумму нового пакета. |
 | `vector_package_base_url` | `https://apt.vector.dev/pool/v/ve` | Базовый URL каталога с пакетом, без имени файла. |
 
-**Не указывайте рабочий журнал приложения в `vector_input_file`.** Роль не просто читает этот путь: задача `Supply example input line` приводит файл к содержимому `ansible-lab-ready` с переводом строки. При повторном запуске дописанные вручную строки будут удалены из файла ([задачи роли](https://github.com/brg171171/vector-role/blob/1.0.2/tasks/main.yml)).
-
 В [vars/main.yml](https://github.com/brg171171/vector-role/blob/1.0.2/vars/main.yml) заданы внутренние параметры реализации: служба `vector`, бинарник `/usr/bin/vector`, конфигурация `/etc/vector/vector.yaml`, каталог данных `/var/lib/vector` и путь к пакету `/var/cache/vector_<версия>_amd64.deb`. Имена базы `logs` и таблицы `events` зафиксированы в [шаблоне](https://github.com/brg171171/vector-role/blob/1.0.2/templates/vector.yaml.j2), а не задаются через defaults.
 
 ## Установка и запуск
