@@ -14,4 +14,3 @@ vector_clickhouse_port: 8123
 
 # Файл, который читает учебный источник Vector.
 vector_input_file: "/var/log/vector-lab.log"
-

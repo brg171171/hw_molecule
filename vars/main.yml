@@ -9,4 +9,3 @@ vector_data_dir: "/var/lib/vector"
 # Имя пакета и место кэширования выводятся из версии.
 vector_package_filename: "vector_{{ vector_version }}_amd64.deb"
 vector_package_cache_path: "/var/cache/{{ vector_package_filename }}"
-

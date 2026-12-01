@@ -73,4 +73,3 @@
     vector_delivery.status == 200 and
     (vector_delivery.content | default('') | trim | int) > 0
   when: not ansible_check_mode
-
