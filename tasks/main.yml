@@ -1,0 +1,76 @@
+---
+- name: Check that the ClickHouse address is configured
+  ansible.builtin.assert:
+    that:
+      - vector_clickhouse_host | trim | length > 0
+    fail_msg: >-
+      Set vector_clickhouse_host in the inventory or in the calling playbook.
+      Use the ClickHouse address reachable from the Vector host.
+
+- name: Download pinned Vector package
+  ansible.builtin.get_url:
+    url: "{{ vector_package_base_url }}/{{ vector_package_filename }}"
+    dest: "{{ vector_package_cache_path }}"
+    checksum: "sha256:{{ vector_sha256 }}"
+    mode: "0644"
+
+- name: Inspect downloaded Vector package
+  ansible.builtin.stat:
+    path: "{{ vector_package_cache_path }}"
+  register: vector_deb
+
+- name: Install Vector package
+  ansible.builtin.apt:
+    deb: "{{ vector_package_cache_path }}"
+    policy_rc_d: 101
+  when: not ansible_check_mode or vector_deb.stat.exists
+
+- name: Inspect Vector configuration directory
+  ansible.builtin.stat:
+    path: "{{ vector_config_dir }}"
+  register: vector_config_dir_state
+
+- name: Configure installed Vector
+  when: not ansible_check_mode or vector_config_dir_state.stat.isdir | default(false)
+  block:
+    - name: Supply example input line
+      ansible.builtin.copy:
+        content: "ansible-lab-ready\n"
+        dest: "{{ vector_input_file }}"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Configure file source and ClickHouse sink
+      ansible.builtin.template:
+        src: vector.yaml.j2
+        dest: "{{ vector_config_path }}"
+        owner: root
+        group: root
+        mode: "0644"
+        validate: "{{ vector_binary_path }} validate --skip-healthchecks --config-yaml %s"
+      notify: Restart Vector service
+
+    - name: Enable and start Vector
+      ansible.builtin.service:
+        name: "{{ vector_service_name }}"
+        enabled: true
+        state: started
+
+- name: Apply Vector configuration before testing
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify sample delivery to ClickHouse
+  ansible.builtin.uri:
+    url: "http://{{ vector_clickhouse_host }}:{{ vector_clickhouse_port }}/"
+    method: POST
+    body: "SELECT count() FROM logs.events WHERE message = 'ansible-lab-ready'"
+    return_content: true
+  register: vector_delivery
+  retries: 15
+  delay: 2
+  until: >-
+    vector_delivery.status == 200 and
+    (vector_delivery.content | default('') | trim | int) > 0
+  when: not ansible_check_mode
+

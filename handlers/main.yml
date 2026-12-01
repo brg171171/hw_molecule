@@ -1,0 +1,6 @@
+---
+- name: Restart Vector service
+  ansible.builtin.service:
+    name: "{{ vector_service_name }}"
+    state: restarted
+

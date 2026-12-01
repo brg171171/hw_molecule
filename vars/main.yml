@@ -1,0 +1,12 @@
+---
+# Внутренние параметры реализации роли для Debian amd64.
+vector_service_name: "vector"
+vector_binary_path: "/usr/bin/vector"
+vector_config_dir: "/etc/vector"
+vector_config_path: "{{ vector_config_dir }}/vector.yaml"
+vector_data_dir: "/var/lib/vector"
+
+# Имя пакета и место кэширования выводятся из версии.
+vector_package_filename: "vector_{{ vector_version }}_amd64.deb"
+vector_package_cache_path: "/var/cache/{{ vector_package_filename }}"
+
