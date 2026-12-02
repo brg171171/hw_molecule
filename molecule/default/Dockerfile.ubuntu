@@ -1,0 +1,5 @@
+FROM ubuntu:latest
+ENV container=docker
+ARG LAB_CA_B64=""
+RUN set -eu; if [ -n "$LAB_CA_B64" ]; then mkdir -p /usr/local/share/ca-certificates /etc/ssl/certs; echo "$LAB_CA_B64" | base64 -d > /usr/local/share/ca-certificates/lab.crt; cat /usr/local/share/ca-certificates/lab.crt >> /etc/ssl/certs/ca-certificates.crt; printf '%s\n' 'Acquire::https::CaInfo "/etc/ssl/certs/ca-certificates.crt";' > /etc/apt/apt.conf.d/99lab-ca; sed -i 's|http://|https://|g' /etc/apt/sources.list.d/*.sources; fi; apt-get update; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends systemd systemd-sysv python3 python3-apt ca-certificates xz-utils; apt-get clean; rm -rf /var/lib/apt/lists/*; rm -f /etc/machine-id; touch /etc/machine-id
+CMD ["/sbin/init"]

@@ -1,0 +1,55 @@
+---
+- name: Gather platform facts even if the calling play disables fact gathering
+  ansible.builtin.setup:
+    gather_subset: ["!all", min]
+  when: ansible_facts.os_family is not defined
+
+- name: Check supported Vector package architecture and platform
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.architecture == 'x86_64'
+      - ansible_facts.os_family in ['Debian', 'RedHat']
+
+- name: Install Debian package
+  when: ansible_facts.os_family == 'Debian'
+  block:
+    - name: Download pinned Vector package
+      ansible.builtin.get_url:
+        url: "{{ vector_package_base_url }}/{{ vector_package_filename }}"
+        dest: "{{ vector_package_cache_path }}"
+        checksum: "sha256:{{ vector_sha256 }}"
+        mode: "0644"
+
+    - name: Inspect downloaded Vector package
+      ansible.builtin.stat:
+        path: "{{ vector_package_cache_path }}"
+      register: vector_deb
+
+    - name: Install Vector package
+      ansible.builtin.apt:
+        deb: "{{ vector_package_cache_path }}"
+        policy_rc_d: 101
+      when: not ansible_check_mode or vector_deb.stat.exists
+
+- name: Install checksum-verified RPM
+  when: ansible_facts.os_family == 'RedHat'
+  block:
+    - name: Download pinned Vector RPM
+      ansible.builtin.get_url:
+        url: "{{ vector_rpm_url }}"
+        dest: "/var/cache/vector-{{ vector_version }}.x86_64.rpm"
+        checksum: "sha256:{{ vector_rpm_sha256 }}"
+        mode: "0644"
+
+    - name: Read current RPM version
+      ansible.builtin.command: rpm -q --queryformat '%{VERSION}-%{RELEASE}' vector
+      register: vector_installed_rpm
+      changed_when: false
+      failed_when: vector_installed_rpm.rc not in [0, 1]
+      check_mode: false
+
+    - name: Install or upgrade RPM if needed
+      ansible.builtin.command:
+        argv: [rpm, -U, "/var/cache/vector-{{ vector_version }}.x86_64.rpm"]
+      when: vector_installed_rpm.stdout != vector_version
+      changed_when: true

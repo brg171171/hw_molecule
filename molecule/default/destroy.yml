@@ -1,0 +1,17 @@
+---
+- name: Destroy only the Vector test resources
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Remove named test containers and their anonymous volumes
+      community.docker.docker_container:
+        name: "{{ item }}"
+        state: absent
+        force_kill: true
+        keep_volumes: false
+      loop: [vector-hw-ubuntu, vector-hw-oracle, vector-hw-ch]
+
+    - name: Remove test network
+      community.docker.docker_network:
+        name: vector-hw-net
+        state: absent

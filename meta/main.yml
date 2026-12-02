@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT-0
 galaxy_info:
   author: brg171171
+  namespace: brg171171
+  role_name: vector
   description: Install Vector and forward log events to Clickhouse
   company: Netology
 

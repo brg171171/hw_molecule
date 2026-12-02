@@ -7,23 +7,8 @@
       Set vector_clickhouse_host in the inventory or in the calling playbook.
       Use the ClickHouse address reachable from the Vector host.
 
-- name: Download pinned Vector package
-  ansible.builtin.get_url:
-    url: "{{ vector_package_base_url }}/{{ vector_package_filename }}"
-    dest: "{{ vector_package_cache_path }}"
-    checksum: "sha256:{{ vector_sha256 }}"
-    mode: "0644"
-
-- name: Inspect downloaded Vector package
-  ansible.builtin.stat:
-    path: "{{ vector_package_cache_path }}"
-  register: vector_deb
-
-- name: Install Vector package
-  ansible.builtin.apt:
-    deb: "{{ vector_package_cache_path }}"
-    policy_rc_d: 101
-  when: not ansible_check_mode or vector_deb.stat.exists
+- name: Install distribution package
+  ansible.builtin.import_tasks: install.yml
 
 - name: Inspect Vector configuration directory
   ansible.builtin.stat:

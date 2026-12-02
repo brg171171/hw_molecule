@@ -14,3 +14,6 @@ vector_clickhouse_port: 8123
 
 # Файл, который читает учебный источник Vector.
 vector_input_file: "/var/log/vector-lab.log"
+
+vector_rpm_url: "https://packages.timber.io/vector/{{ vector_version.split('-')[0] }}/vector-{{ vector_version }}.x86_64.rpm"
+vector_rpm_sha256: "ddae925873be3ef490322d3079acf487fec5f656933cc955fe87c67c51859a30"
