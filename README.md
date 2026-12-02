@@ -37,4 +37,3 @@
 | Molecule / Docker | Восемь успешных стадий, включая idempotence и verify. Уникальные события от обеих систем найдены в ClickHouse. | [1.1.0](https://github.com/brg171171/hw_molecule/tree/1.1.0) |
 | Tox / Podman | Одна команда `tox` завершилась с кодом 0. Все четыре окружения вывели `commands succeeded`; в каждом выполнены idempotence и verify. | [1.2.0](https://github.com/brg171171/hw_molecule/tree/1.2.0) |
 
-![](./Снимок3_5.png)
