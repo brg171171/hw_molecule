@@ -1,0 +1,19 @@
+---
+- name: Prepare Debian package tooling on the disposable Podman node
+  hosts: all
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: /usr/local/bin/python3.9
+  tasks:
+    - name: Install system Python and APT bindings
+      ansible.builtin.shell: |
+        set -eu
+        {% if lookup('env', 'VECTOR_TEST_CA_B64') %}
+        echo '{{ lookup('env', 'VECTOR_TEST_CA_B64') }}' | base64 -d > /usr/local/share/ca-certificates/vector-lab.crt
+        update-ca-certificates
+        {% endif %}
+        # Frozen, signed package index for the legacy test node only.
+        printf '%s\n' 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20250601T000000Z/ bullseye main' > /etc/apt/sources.list
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 python3-apt xz-utils ca-certificates
+      changed_when: true

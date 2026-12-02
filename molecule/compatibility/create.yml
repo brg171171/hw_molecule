@@ -1,0 +1,10 @@
+---
+- name: Start single Podman node inside the isolated Tox runner
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Create lightweight instance without nested CNI or systemd
+      ansible.builtin.command: >-
+        podman --cgroup-manager=cgroupfs run -d --network host
+        --name vector-compat-bullseye docker.io/library/python:3.9-slim-bullseye sleep infinity
+      changed_when: true

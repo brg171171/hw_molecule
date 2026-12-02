@@ -1,0 +1,31 @@
+---
+- name: Check packaged executable and rendered configuration
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Read version
+      ansible.builtin.command: /usr/bin/vector --version
+      changed_when: false
+      register: version_output
+
+    - name: Validate the generated file with the real executable
+      ansible.builtin.command: /usr/bin/vector validate --skip-healthchecks --config-yaml /etc/vector/vector.yaml
+      changed_when: false
+      register: validation
+
+    - name: Read the actual deployed YAML
+      ansible.builtin.slurp:
+        src: /etc/vector/vector.yaml
+      register: deployed
+
+    - name: Assert version, validation and source-to-sink wiring
+      vars:
+        config: "{{ deployed.content | b64decode | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - "'vector 0.50.0' in version_output.stdout"
+          - validation.rc == 0
+          - "'/var/log/vector-lab.log' in config.sources.lab_file.include"
+          - "'lab_file' in config.sinks.clickhouse.inputs"
+          - config.sinks.clickhouse.database == 'logs'
+          - config.sinks.clickhouse.table == 'events'

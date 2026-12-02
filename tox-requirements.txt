@@ -1,0 +1,9 @@
+# Legacy controller stack for aragast/netology:latest (Python 3.7 and 3.9).
+molecule==3.6.1
+molecule-podman==1.1.0
+ansible-compat==1.0.0
+Jinja2==3.0.3
+PyYAML==6.0.1
+selinux
+lxml
+jmespath
