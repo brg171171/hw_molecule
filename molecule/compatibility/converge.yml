@@ -1,0 +1,19 @@
+---
+- name: Smoke-test real package installation and production template without systemd or ClickHouse
+  hosts: all
+  gather_facts: true
+  vars:
+    vector_clickhouse_host: "127.0.0.1"
+  tasks:
+    - name: Install the package using the role's own tasks
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+        tasks_from: install
+        public: true
+
+    - name: Render and validate the actual role template
+      ansible.builtin.template:
+        src: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}/templates/vector.yaml.j2"
+        dest: /etc/vector/vector.yaml
+        mode: "0644"
+        validate: /usr/bin/vector validate --skip-healthchecks --config-yaml %s

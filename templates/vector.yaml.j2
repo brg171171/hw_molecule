@@ -1,0 +1,19 @@
+data_dir: {{ vector_data_dir | to_json }}
+
+sources:
+  lab_file:
+    type: file
+    include:
+      - {{ vector_input_file | to_json }}
+    read_from: beginning
+
+sinks:
+  clickhouse:
+    type: clickhouse
+    inputs:
+      - lab_file
+    endpoint: "http://{{ vector_clickhouse_host }}:{{ vector_clickhouse_port }}"
+    database: logs
+    table: events
+    skip_unknown_fields: true
+

@@ -1,0 +1,19 @@
+---
+# Поддерживаемая сборка Vector для Debian amd64.
+# При смене пакета обновляйте одновременно версию и SHA-256.
+vector_version: "0.50.0-1"
+vector_sha256: "5adf6b72d37e081db50efc21228ddde17f566badacddbed162768fa66ee39eac"
+
+# Адрес каталога, в котором лежит DEB-пакет.
+vector_package_base_url: "https://apt.vector.dev/pool/v/ve"
+
+# Задаётся в inventory или в vars вызывающего playbook.
+# Намеренно оставлен пустым: localhost на ВМ Vector не является ВМ ClickHouse.
+vector_clickhouse_host: ""
+vector_clickhouse_port: 8123
+
+# Файл, который читает учебный источник Vector.
+vector_input_file: "/var/log/vector-lab.log"
+
+vector_rpm_url: "https://packages.timber.io/vector/{{ vector_version.split('-')[0] }}/vector-{{ vector_version }}.x86_64.rpm"
+vector_rpm_sha256: "ddae925873be3ef490322d3079acf487fec5f656933cc955fe87c67c51859a30"

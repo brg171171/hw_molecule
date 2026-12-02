@@ -1,0 +1,51 @@
+---
+- name: Verify the binary, configuration, service and delivery from each host
+  hosts: vector_nodes
+  gather_facts: false
+  tasks:
+    - name: Validate deployed configuration
+      ansible.builtin.command: /usr/bin/vector validate --skip-healthchecks --config-yaml /etc/vector/vector.yaml
+      register: validation
+      changed_when: false
+    - name: Check runtime state
+      ansible.builtin.command: systemctl is-active vector
+      register: service_state
+      changed_when: false
+    - name: Check boot persistence
+      ansible.builtin.command: systemctl is-enabled vector
+      register: boot_state
+      changed_when: false
+    - name: Read installed version
+      ansible.builtin.command: /usr/bin/vector --version
+      register: binary_version
+      changed_when: false
+    - name: Assert runtime state and package version
+      ansible.builtin.assert:
+        that:
+          - validation.rc == 0
+          - service_state.stdout == 'active'
+          - boot_state.stdout == 'enabled'
+          - "'vector 0.50.0' in binary_version.stdout"
+    - name: Generate a unique marker on each test host
+      ansible.builtin.command: cat /proc/sys/kernel/random/uuid
+      register: marker
+      changed_when: false
+    - name: Append this host's marker after idempotence check
+      ansible.builtin.command:
+        argv: [tee, -a, /var/log/vector-lab.log]
+        stdin: "test-{{ inventory_hostname }}-{{ marker.stdout }}"
+      changed_when: true
+    - name: Wait for this exact event in ClickHouse
+      ansible.builtin.uri:
+        url: http://vector-hw-ch:8123/
+        method: POST
+        body: "SELECT count() FROM logs.events WHERE message = 'test-{{ inventory_hostname }}-{{ marker.stdout }}'"
+        return_content: true
+      register: query
+      until: (query.status | default(0)) == 200 and (query.content | default('0') | trim | int) >= 1
+      retries: 30
+      delay: 2
+    - name: Assert end-to-end delivery
+      ansible.builtin.assert:
+        that:
+          - (query.content | trim | int) >= 1

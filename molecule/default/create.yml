@@ -1,0 +1,46 @@
+---
+- name: Create isolated Vector lab
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Build systemd images for the actual target distributions
+      ansible.builtin.command:
+        argv:
+          - docker
+          - build
+          - --build-arg
+          - "LAB_CA_B64={{ lookup('env', 'VECTOR_TEST_CA_B64') }}"
+          - -f
+          - "{{ playbook_dir }}/Dockerfile.{{ item }}"
+          - -t
+          - "vector-hw-systemd-{{ item }}:test"
+          - "{{ playbook_dir }}"
+      loop: [ubuntu, oracle]
+      changed_when: true
+
+    - name: Create dedicated network with DNS
+      community.docker.docker_network:
+        name: vector-hw-net
+
+    - name: Start real ClickHouse on the private network without published ports
+      community.docker.docker_container:
+        name: vector-hw-ch
+        image: clickhouse/clickhouse-server:24.8-alpine
+        env:
+          CLICKHOUSE_SKIP_USER_SETUP: "1"
+        networks:
+          - name: vector-hw-net
+        state: started
+
+    - name: Start disposable systemd nodes
+      community.docker.docker_container:
+        name: "vector-hw-{{ item }}"
+        image: "vector-hw-systemd-{{ item }}:test"
+        networks:
+          - name: vector-hw-net
+        command: /sbin/init
+        privileged: true
+        cgroupns_mode: private
+        tmpfs: [/run, /run/lock, /tmp]
+        state: started
+      loop: [ubuntu, oracle]

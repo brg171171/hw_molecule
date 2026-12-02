@@ -1,0 +1,14 @@
+---
+- name: Destroy just the compatibility test instance
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Check if the test node exists
+      ansible.builtin.command: podman container exists vector-compat-bullseye
+      register: compat_exists
+      changed_when: false
+      failed_when: compat_exists.rc not in [0, 1]
+    - name: Remove the compatibility node
+      ansible.builtin.command: podman rm -f vector-compat-bullseye
+      when: compat_exists.rc == 0
+      changed_when: true

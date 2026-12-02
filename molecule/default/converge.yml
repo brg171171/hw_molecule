@@ -1,0 +1,10 @@
+---
+- name: Apply the actual Vector role on both distributions
+  hosts: vector_nodes
+  gather_facts: true
+  vars:
+    vector_clickhouse_host: vector-hw-ch
+  tasks:
+    - name: Include role from current checkout
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
